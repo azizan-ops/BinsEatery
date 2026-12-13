@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BinsEatery CRM — Sistem Manajemen Pelanggan & Loyalitas FnB</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F8F4EC',
+              200: '#EFE6D5',
+              300: '#E2D2B5',
+            },
+            coffee: {
+              500: '#9A4E28',
+              600: '#7C3A1B',
+              700: '#5E2A12',
+              800: '#431D0C',
+              900: '#2B1106',
+            },
+            terracotta: {
+              50: '#FDF4F0',
+              100: '#FAE4D9',
+              500: '#C85A32',
+              600: '#AD4824',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8F4EC;
+      color: #1E293B;
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8F4EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .tab-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Fallback warna brand agar tidak hilang saat render/CDN sibuk */
+    .bg-terracotta-50 { background-color: #FDF4F0; }
+    .bg-terracotta-100 { background-color: #FAE4D9; }
+    .bg-terracotta-500 { background-color: #C85A32; }
+    .bg-terracotta-600 { background-color: #AD4824; }
+    .text-terracotta-500 { color: #C85A32; }
+    .text-terracotta-600 { color: #AD4824; }
+    .border-terracotta-500 { border-color: #C85A32; }
+
+    .bg-coffee-600 { background-color: #7C3A1B; }
+    .bg-coffee-700 { background-color: #5E2A12; }
+    .bg-coffee-800 { background-color: #431D0C; }
+    .bg-coffee-900 { background-color: #2B1106; }
+    .text-coffee-600 { color: #7C3A1B; }
+    .text-coffee-700 { color: #5E2A12; }
+    .text-coffee-800 { color: #431D0C; }
+
+    .from-terracotta-500 {
+      --tw-gradient-from: #C85A32 var(--tw-gradient-from-position);
+      --tw-gradient-to: rgb(200 90 50 / 0) var(--tw-gradient-to-position);
+      --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+    }
+    .to-coffee-700 {
+      --tw-gradient-to: #5E2A12 var(--tw-gradient-to-position);
+    }
+    .from-coffee-700 {
+      --tw-gradient-from: #5E2A12 var(--tw-gradient-from-position);
+      --tw-gradient-to: rgb(94 42 18 / 0) var(--tw-gradient-to-position);
+      --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+    }
+    .to-terracotta-500 {
+      --tw-gradient-to: #C85A32 var(--tw-gradient-to-position);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row antialiased selection:bg-terracotta-100 selection:text-coffee-800">
+
+  <!-- ==================== TAMBAHAN: HALAMAN LOGIN ==================== -->
+  <div id="loginOverlay" class="fixed inset-0 z-[100] bg-cream-100 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-cream-200 shadow-2xl overflow-hidden tab-fade">
+      <!-- Header Brand Login -->
+      <div class="bg-slate-900 p-7 text-center relative overflow-hidden">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-terracotta-500 to-coffee-700 flex items-center justify-center shadow-lg mx-auto mb-3 border border-amber-400/20">
+          <i data-lucide="utensils-crossed" class="w-7 h-7 text-cream-50"></i>
+        </div>
+        <h1 class="font-display font-extrabold text-2xl text-white tracking-tight">BinsEatery</h1>
+        <p class="text-xs text-amber-300/90 font-medium mt-1">CRM & Loyalty System • Portal Masuk</p>
+      </div>
+
+      <!-- Form Login -->
+      <div class="p-6 sm:p-8">
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <!-- Pilihan Peran Login -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-2">Masuk Sebagai</label>
+            <div class="grid grid-cols-2 gap-2 bg-cream-100 p-1.5 rounded-xl border border-cream-200">
+              <button type="button" id="loginTabOwner" onclick="selectLoginRole('admin')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-terracotta-500 text-white shadow-sm">
+                <i data-lucide="crown" class="w-3.5 h-3.5"></i> Owner / Admin
+              </button>
+              <button type="button" id="loginTabStaff" onclick="selectLoginRole('staff')" class="py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900">
+                <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Karyawan / Kasir
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="loginUsername" type="text" required placeholder="Masukkan username..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="loginPassword" type="password" required placeholder="Masukkan password..." class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500" />
+              <button type="button" onclick="toggleLoginPassword()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <i id="loginEyeIcon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-coffee-700 hover:bg-coffee-800 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk ke Sistem</span>
+          </button>
+        </form>
+
+        <!-- Bantuan Akun Demo -->
+        <div class="mt-6 pt-4 border-t border-slate-100">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-2.5">Akun Demo Cepat (Klik untuk isi)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="fillDemoCredentials('admin')" class="p-2.5 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 border border-terracotta-100 text-left transition">
+              <p class="text-xs font-bold text-coffee-800">Owner / Admin</p>
+              <p class="text-[11px] text-slate-600 font-mono mt-0.5">owner / owner123</p>
+            </button>
+            <button type="button" onclick="fillDemoCredentials('staff')" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
+              <p class="text-xs font-bold text-emerald-900">Karyawan / Kasir</p>
+              <p class="text-[11px] text-slate-600 font-mono mt-0.5">karyawan / kasir123</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ==================== AKHIR HALAMAN LOGIN ==================== -->
+
+  <!-- MOBILE TOP BAR -->
+  <header class="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-terracotta-500 to-coffee-700 flex items-center justify-center shadow">
+        <i data-lucide="coffee" class="w-5 h-5 text-cream-50"></i>
+      </div>
+      <div>
+        <span class="font-display font-bold text-base tracking-tight block leading-none">BinsEatery</span>
+        <span class="text-[11px] text-amber-300/90 font-medium">FnB CRM & Loyalty</span>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" class="p-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-200 flex flex-col justify-between transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out shadow-xl shrink-0">
+    <div>
+      <!-- Brand Header -->
+      <div class="p-6 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-terracotta-500 to-coffee-700 flex items-center justify-center shadow-lg shadow-coffee-900/40 border border-amber-400/20">
+            <i data-lucide="utensils-crossed" class="w-5 h-5 text-cream-50"></i>
+          </div>
+          <div>
+            <h1 class="font-display font-extrabold text-lg text-white tracking-tight leading-tight">BinsEatery</h1>
+            <p class="text-xs text-amber-300/80 font-medium">CRM & Loyalty System</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="md:hidden p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Role Switcher Card -->
+      <div class="px-4 pt-5 pb-2">
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3">
+          <label class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1.5 mb-2">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i> Simulasi Peran Pengguna
+          </label>
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-900/90 p-1 rounded-xl">
+            <button onclick="switchRole('admin')" id="roleBtnAdmin" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 bg-terracotta-500 text-white shadow">
+              <i data-lucide="crown" class="w-3.5 h-3.5"></i> Admin
+            </button>
+            <button onclick="switchRole('staff')" id="roleBtnStaff" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+              <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Staff / Kasir
+            </button>
+          </div>
+          <p id="roleDescText" class="text-[11px] text-slate-400 mt-2 leading-relaxed">
+            Akses penuh: Analitik, Promo, Loyalitas, Transaksi & Database Pelanggan.
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="px-4 py-3 space-y-1.5" id="navMenu">
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard Overview</span>
+          </span>
+        </button>
+
+        <button onclick="navigate('customers')" data-nav="customers" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Customer Management</span>
+          </span>
+          <span id="navCustBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">0</span>
+        </button>
+
+        <button onclick="navigate('transactions')" data-nav="transactions" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="receipt" class="w-4 h-4"></i>
+            <span>Transaction & POS</span>
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Kasir</span>
+        </button>
+
+        <button onclick="navigate('loyalty')" data-nav="loyalty" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="award" class="w-4 h-4"></i>
+            <span>Loyalty & Rewards</span>
+          </span>
+        </button>
+
+        <div class="pt-3 pb-1 px-3">
+          <span class="text-[10px] uppercase tracking-wider font-bold text-slate-500">Strategi & Analitik</span>
+        </div>
+
+        <button onclick="navigate('promotions')" data-nav="promotions" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="megaphone" class="w-4 h-4"></i>
+            <span>Promotion Management</span>
+          </span>
+          <span class="admin-lock-badge hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 flex items-center gap-1">
+            <i data-lucide="lock" class="w-3 h-3"></i> Admin
+          </span>
+        </button>
+
+        <button onclick="navigate('analytics')" data-nav="analytics" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <span class="flex items-center gap-3">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>Customer Analytics</span>
+          </span>
+          <span class="admin-lock-badge hidden text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 flex items-center gap-1">
+            <i data-lucide="lock" class="w-3 h-3"></i> Admin
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-slate-800/80 space-y-2.5">
+      <button onclick="resetDemoData()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-medium flex items-center justify-center gap-2 transition">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Simulasi Awal
+      </button>
+      <!-- TAMBAHAN: Tombol Logout -->
+      <button onclick="logoutUser()" class="w-full py-2 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/50 text-xs text-rose-300 font-medium flex items-center justify-center gap-2 transition">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar (Logout)
+      </button>
+      <div class="flex items-center gap-2.5 px-2 pt-1">
+        <div class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-amber-300 font-bold text-xs">
+          BE
+        </div>
+        <div class="overflow-hidden">
+          <p id="activeUserTitle" class="text-xs font-semibold text-white truncate">Raka Pratama (Owner)</p>
+          <p id="activeUserSub" class="text-[11px] text-slate-400 truncate">BinsEatery Roastery & Kitchen</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- OVERLAY FOR MOBILE SIDEBAR -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-950/60 z-30 hidden md:hidden backdrop-blur-xs"></div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 flex flex-col min-w-0">
+    <!-- Top Desktop Header -->
+    <header class="bg-cream-50/90 backdrop-blur-md border-b border-cream-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+      <div>
+        <div class="flex items-center gap-2">
+          <h2 id="pageTitle" class="font-display font-bold text-xl md:text-2xl text-slate-900">Dashboard Overview</h2>
+          <span id="roleHeaderPill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-coffee-600 text-white">Mode: Admin / Owner</span>
+        </div>
+        <p id="pageSubtitle" class="text-xs md:text-sm text-slate-500 mt-0.5">Ringkasan performa bisnis kuliner, loyalitas pelanggan, dan transaksi terkini.</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 bg-white border border-cream-200 px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 shadow-2xs">
+          <i data-lucide="calendar" class="w-4 h-4 text-terracotta-500"></i>
+          <span id="currentDateDisplay"></span>
+        </div>
+        <button onclick="navigate('transactions')" class="px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs md:text-sm font-semibold shadow-sm shadow-terracotta-500/20 flex items-center gap-2 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Transaksi Baru</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- DYNAMIC VIEWPORT CONTAINER -->
+    <div id="appContainer" class="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+      <!-- Content injected dynamically by JS -->
+    </div>
+  </main>
+
+  <!-- MODAL CONTAINER (Reusable for Add/Edit Customer, Customer Detail, Create Promo, Redeem Point) -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    <div id="modalContent" class="bg-white rounded-2xl border border-cream-200 shadow-2xl max-w-xl w-full overflow-hidden transform transition-all my-8">
+      <!-- Modal content injected here -->
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    /*************************************************************************
+     * 1. KONFIGURASI & SEED DATA REALISTIS (BINSEATERY CRM)
+     *************************************************************************/
+    const STORAGE_KEY = 'binseatery_crm_v1';
+
+    // Menggunakan tanggal referensi saat ini agar perhitungan >30 hari akurat
+    const TODAY = new Date();
+    function daysAgoStr(days) {
+      const d = new Date(TODAY);
+      d.setDate(d.getDate() - days);
+      return d.toISOString().split('T')[0];
+    }
+
+    const MENU_ITEMS = [
+      { id: 'M01', name: 'Kopi Susu Gula Aren', category: 'Minuman', price: 22000 },
+      { id: 'M02', name: 'Matcha Oat Latte', category: 'Minuman', price: 28000 },
+      { id: 'M03', name: 'Es Teh Leci Mint', category: 'Minuman', price: 18000 },
+      { id: 'M04', name: 'Americano Iced', category: 'Minuman', price: 20000 },
+      { id: 'M05', name: 'Nasi Ayam Geprek Sambal Matah', category: 'Makanan Utama', price: 32000 },
+      { id: 'M06', name: 'Beef Rice Bowl Teriyaki', category: 'Makanan Utama', price: 42000 },
+      { id: 'M07', name: 'Nasi Goreng Kampung Spesial', category: 'Makanan Utama', price: 35000 },
+      { id: 'M08', name: 'Croissant Butter Klasik', category: 'Pastry & Snack', price: 24000 },
+      { id: 'M09', name: 'Kentang Goreng Truffle', category: 'Pastry & Snack', price: 25000 },
+      { id: 'M10', name: 'Pisang Bakar Cokelat Keju', category: 'Pastry & Snack', price: 23000 }
+    ];
+
+    const DEFAULT_REWARDS = [
+      { id: 'R01', title: 'Diskon Belanja Rp20.000', pointsCost: 100, desc: 'Potongan langsung Rp20.000 untuk transaksi berikutnya.', badge: 'Populer' },
+      { id: 'R02', title: 'Gratis Kopi Susu Gula Aren', pointsCost: 50, desc: 'Tukarkan 50 poin untuk 1 cup Kopi Susu Gula Aren reguler.', badge: 'Hemat' },
+      { id: 'R03', title: 'Gratis Croissant Butter Klasik', pointsCost: 60, desc: 'Nikmati 1 pastry hangat pilihan setiap pagi atau sore.', badge: 'Snack' },
+      { id: 'R04', title: 'Voucher Makan Rp50.000', pointsCost: 220, desc: 'Voucher makan hemat untuk pesanan dine-in atau takeaway.', badge: 'VIP' }
+    ];
+
+    const INITIAL_STATE = {
+      role: 'admin', // 'admin' | 'staff'
+      pointRate: 10000, // Rp10.000 = 1 poin
+      customers: [
+        { id: 'C001', name: 'Alya Rahmawati', phone: '0812-3456-7890', email: 'alya.rahma@email.com', favorite: 'Kopi Susu Gula Aren & Croissant', joinDate: daysAgoStr(120), points: 145 },
+        { id: 'C002', name: 'Dimas Prakoso', phone: '0813-9876-5432', email: 'dimas.prakoso@email.com', favorite: 'Beef Rice Bowl Teriyaki', joinDate: daysAgoStr(95), points: 112 },
+        { id: 'C003', name: 'Nabila Putri', phone: '0857-2233-4455', email: 'nabila.p@email.com', favorite: 'Matcha Oat Latte', joinDate: daysAgoStr(75), points: 78 },
+        { id: 'C004', name: 'Rizky Ramadhan', phone: '0821-5566-7788', email: 'rizky.rmdhn@email.com', favorite: 'Nasi Ayam Geprek Sambal Matah', joinDate: daysAgoStr(60), points: 54 },
+        { id: 'C005', name: 'Siti Nurhaliza', phone: '0819-8877-6655', email: 'siti.nur@email.com', favorite: 'Es Teh Leci Mint & Kentang Truffle', joinDate: daysAgoStr(14), points: 24 },
+        { id: 'C006', name: 'Bima Sakti Wijaya', phone: '0812-1122-3344', email: 'bima.wijaya@email.com', favorite: 'Americano Iced', joinDate: daysAgoStr(5), points: 12 },
+        // 3 Pelanggan Dormant (>30 hari tidak bertransaksi) untuk demo deteksi churn & win-back promo
+        { id: 'C007', name: 'Fajar Nugraha', phone: '0878-4433-2211', email: 'fajar.nugraha@email.com', favorite: 'Nasi Goreng Kampung Spesial', joinDate: daysAgoStr(110), points: 65 },
+        { id: 'C008', name: 'Citra Lestari', phone: '0815-6677-8899', email: 'citra.lestari@email.com', favorite: 'Matcha Oat Latte & Pisang Bakar', joinDate: daysAgoStr(130), points: 90 },
+        { id: 'C009', name: 'Hendra Gunawan', phone: '0822-9900-1122', email: 'hendra.g@email.com', favorite: 'Beef Rice Bowl Teriyaki', joinDate: daysAgoStr(85), points: 40 }
+      ],
+      transactions: [
+        { id: 'TRX-1001', date: daysAgoStr(46), customerId: 'C007', items: [{ menuId: 'M07', name: 'Nasi Goreng Kampung Spesial', qty: 2, price: 35000 }, { menuId: 'M01', name: 'Kopi Susu Gula Aren', qty: 1, price: 22000 }], subtotal: 92000, discount: 0, total: 92000, pointsEarned: 9, promoUsed: '-' },
+        { id: 'TRX-1002', date: daysAgoStr(41), customerId: 'C008', items: [{ menuId: 'M02', name: 'Matcha Oat Latte', qty: 2, price: 28000 }, { menuId: 'M10', name: 'Pisang Bakar Cokelat Keju', qty: 1, price: 23000 }], subtotal: 79000, discount: 0, total: 79000, pointsEarned: 7, promoUsed: '-' },
+        { id: 'TRX-1003', date: daysAgoStr(35), customerId: 'C009', items: [{ menuId: 'M06', name: 'Beef Rice Bowl Teriyaki', qty: 1, price: 42000 }, { menuId: 'M04', name: 'Americano Iced', qty: 1, price: 20000 }], subtotal: 62000, discount: 0, total: 62000, pointsEarned: 6, promoUsed: '-' },
+        { id: 'TRX-1004', date: daysAgoStr(18), customerId: 'C001', items: [{ menuId: 'M06', name: 'Beef Rice Bowl Teriyaki', qty: 2, price: 42000 }, { menuId: 'M01', name: 'Kopi Susu Gula Aren', qty: 2, price: 22000 }], subtotal: 128000, discount: 0, total: 128000, pointsEarned: 12, promoUsed: '-' },
+        { id: 'TRX-1005', date: daysAgoStr(14), customerId: 'C005', items: [{ menuId: 'M05', name: 'Nasi Ayam Geprek Sambal Matah', qty: 2, price: 32000 }, { menuId: 'M03', name: 'Es Teh Leci Mint', qty: 2, price: 18000 }], subtotal: 100000, discount: 0, total: 100000, pointsEarned: 10, promoUsed: '-' },
+        { id: 'TRX-1006', date: daysAgoStr(10), customerId: 'C002', items: [{ menuId: 'M06', name: 'Beef Rice Bowl Teriyaki', qty: 3, price: 42000 }, { menuId: 'M09', name: 'Kentang Goreng Truffle', qty: 1, price: 25000 }], subtotal: 151000, discount: 0, total: 151000, pointsEarned: 15, promoUsed: '-' },
+        { id: 'TRX-1007', date: daysAgoStr(6), customerId: 'C003', items: [{ menuId: 'M02', name: 'Matcha Oat Latte', qty: 2, price: 28000 }, { menuId: 'M08', name: 'Croissant Butter Klasik', qty: 2, price: 24000 }], subtotal: 104000, discount: 0, total: 104000, pointsEarned: 10, promoUsed: '-' },
+        { id: 'TRX-1008', date: daysAgoStr(5), customerId: 'C006', items: [{ menuId: 'M07', name: 'Nasi Goreng Kampung Spesial', qty: 2, price: 35000 }, { menuId: 'M04', name: 'Americano Iced', qty: 2, price: 20000 }], subtotal: 110000, discount: 0, total: 110000, pointsEarned: 11, promoUsed: '-' },
+        { id: 'TRX-1009', date: daysAgoStr(4), customerId: 'C004', items: [{ menuId: 'M05', name: 'Nasi Ayam Geprek Sambal Matah', qty: 3, price: 32000 }, { menuId: 'M03', name: 'Es Teh Leci Mint', qty: 2, price: 18000 }], subtotal: 132000, discount: 12000, total: 120000, pointsEarned: 12, promoUsed: 'HEMAT10' },
+        { id: 'TRX-1010', date: daysAgoStr(3), customerId: 'C001', items: [{ menuId: 'M01', name: 'Kopi Susu Gula Aren', qty: 3, price: 22000 }, { menuId: 'M08', name: 'Croissant Butter Klasik', qty: 2, price: 24000 }], subtotal: 114000, discount: 0, total: 114000, pointsEarned: 11, promoUsed: '-' },
+        { id: 'TRX-1011', date: daysAgoStr(2), customerId: 'C002', items: [{ menuId: 'M06', name: 'Beef Rice Bowl Teriyaki', qty: 2, price: 42000 }, { menuId: 'M01', name: 'Kopi Susu Gula Aren', qty: 2, price: 22000 }], subtotal: 128000, discount: 0, total: 128000, pointsEarned: 12, promoUsed: '-' },
+        { id: 'TRX-1012', date: daysAgoStr(1), customerId: 'C005', items: [{ menuId: 'M09', name: 'Kentang Goreng Truffle', qty: 2, price: 25000 }, { menuId: 'M02', name: 'Matcha Oat Latte', qty: 2, price: 28000 }], subtotal: 106000, discount: 0, total: 106000, pointsEarned: 10, promoUsed: '-' },
+        { id: 'TRX-1013', date: daysAgoStr(0), customerId: 'C001', items: [{ menuId: 'M01', name: 'Kopi Susu Gula Aren', qty: 2, price: 22000 }, { menuId: 'M05', name: 'Nasi Ayam Geprek Sambal Matah', qty: 2, price: 32000 }], subtotal: 108000, discount: 0, total: 108000, pointsEarned: 10, promoUsed: '-' }
+      ],
+      promotions: [
+        {
+          id: 'P01',
+          code: 'KANGEN30',
+          title: 'Promo Win-Back Pelanggan Lama',
+          discountType: 'nominal',
+          discountValue: 25000,
+          startDate: daysAgoStr(5),
+          endDate: daysAgoStr(-25),
+          targetSegment: 'dormant', // all | dormant | vip | new
+          active: true
+        },
+        {
+          id: 'P02',
+          code: 'HEMAT10',
+          title: 'Diskon Spesial Akhir Pekan 10%',
+          discountType: 'percent',
+          discountValue: 10,
+          startDate: daysAgoStr(10),
+          endDate: daysAgoStr(-20),
+          targetSegment: 'all',
+          active: true
+        },
+        {
+          id: 'P03',
+          code: 'VIPTREAT15',
+          title: 'Apresiasi Pelanggan VIP 15%',
+          discountType: 'percent',
+          discountValue: 15,
+          startDate: daysAgoStr(7),
+          endDate: daysAgoStr(-30),
+          targetSegment: 'vip',
+          active: true
+        }
+      ],
+      redemptions: [
+        { id: 'RED-01', date: daysAgoStr(12), customerId: 'C001', rewardTitle: 'Gratis Kopi Susu Gula Aren', pointsUsed: 50 },
+        { id: 'RED-02', date: daysAgoStr(4), customerId: 'C002', rewardTitle: 'Diskon Belanja Rp20.000', pointsUsed: 100 }
+      ]
+    };
+
+    // State Management
+    let state = loadState();
+    let currentRoute = 'dashboard';
+    let posCart = {}; // { menuId: qty }
+    let custSearchQuery = '';
+    let custSegmentFilter = 'all';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.warn('Gagal memuat localStorage, menggunakan data awal.', e);
+      }
+      return JSON.parse(JSON.stringify(INITIAL_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Gagal menyimpan ke localStorage', e);
+      }
+      updateSidebarBadges();
+    }
+
+    function resetDemoData() {
+      state = JSON.parse(JSON.stringify(INITIAL_STATE));
+      posCart = {};
+      saveState();
+      switchRole(state.role, true);
+      renderCurrentPage();
+      showToast('Data simulasi awal berhasil dipulihkan!', 'success');
+    }
+
+    /*************************************************************************
+     * 2. HELPER FUNCTIONS (FORMAT RUPIAH, TANGGAL INDONESIA, ANALISIS PELANGGAN)
+     *************************************************************************/
+    function formatRupiah(num) {
+      return 'Rp' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function formatDateIndo(dateStr) {
+      if (!dateStr) return '-';
+      const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parseInt(parts[2], 10)} ${bulan[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+    }
+
+    function daysBetween(dateStr) {
+      if (!dateStr) return 999;
+      const d1 = new Date(dateStr + 'T00:00:00');
+      const d2 = new Date(TODAY.toISOString().split('T')[0] + 'T00:00:00');
+      return Math.max(0, Math.floor((d2 - d1) / (1000 * 60 * 60 * 24)));
+    }
+
+    // Menghitung profil statistik setiap pelanggan berdasarkan riwayat transaksi
+    function getCustomerMetrics(customer) {
+      const custTrx = state.transactions.filter(t => t.customerId === customer.id);
+      const totalSpent = custTrx.reduce((sum, t) => sum + t.total, 0);
+      const trxCount = custTrx.length;
+
+      // Urutkan transaksi terbaru
+      const sortedTrx = [...custTrx].sort((a, b) => b.date.localeCompare(a.date));
+      const lastTrxDate = sortedTrx.length > 0 ? sortedTrx[0].date : customer.joinDate;
+      const daysSinceLastTrx = daysBetween(lastTrxDate);
+      const daysSinceJoin = daysBetween(customer.joinDate);
+
+      let segment = 'active';
+      let segmentLabel = 'Aktif';
+      let segmentBadge = 'bg-emerald-100 text-emerald-700 border-emerald-200';
+
+      if (daysSinceLastTrx > 30) {
+        segment = 'dormant';
+        segmentLabel = `Tidak Aktif (${daysSinceLastTrx}h)`;
+        segmentBadge = 'bg-rose-100 text-rose-700 border-rose-200';
+      } else if (trxCount >= 3 || totalSpent >= 300000 || customer.points >= 100) {
+        segment = 'vip';
+        segmentLabel = 'VIP Setia';
+        segmentBadge = 'bg-amber-100 text-amber-800 border-amber-200';
+      } else if (daysSinceJoin <= 30) {
+        segment = 'new';
+        segmentLabel = 'Pelanggan Baru';
+        segmentBadge = 'bg-sky-100 text-sky-700 border-sky-200';
+      }
+
+      return {
+        trxCount,
+        totalSpent,
+        lastTrxDate,
+        daysSinceLastTrx,
+        daysSinceJoin,
+        segment,
+        segmentLabel,
+        segmentBadge,
+        history: sortedTrx
+      };
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-slate-900 border-emerald-500 text-white',
+        warning: 'bg-amber-900 border-amber-400 text-amber-50',
+        error: 'bg-rose-900 border-rose-400 text-rose-50'
+      };
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'warning' ? 'alert-triangle' : 'x-circle';
+      const iconColor = type === 'success' ? 'text-emerald-400' : type === 'warning' ? 'text-amber-300' : 'text-rose-300';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl border-l-4 shadow-xl transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.success}`;
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="w-5 h-5 shrink-0 ${iconColor}"></i>
+        <p class="text-xs sm:text-sm font-medium leading-snug">${message}</p>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    /*************************************************************************
+     * 3. ROLE SWITCHER & NAVIGATION LOGIC
+     *************************************************************************/
+    function switchRole(newRole, silent = false) {
+      state.role = newRole;
+      saveState();
+
+      const btnAdmin = document.getElementById('roleBtnAdmin');
+      const btnStaff = document.getElementById('roleBtnStaff');
+      const roleDesc = document.getElementById('roleDescText');
+      const rolePill = document.getElementById('roleHeaderPill');
+      const userTitle = document.getElementById('activeUserTitle');
+      const lockBadges = document.querySelectorAll('.admin-lock-badge');
+
+      if (newRole === 'admin') {
+        btnAdmin.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 bg-terracotta-500 text-white shadow';
+        btnStaff.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+        roleDesc.textContent = 'Akses penuh: Analitik, Promo, Loyalitas, Transaksi & Database Pelanggan.';
+        rolePill.textContent = 'Mode: Admin / Business Owner';
+        rolePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-coffee-600 text-white';
+        userTitle.textContent = 'Raka Pratama (Owner)';
+        lockBadges.forEach(el => el.classList.add('hidden'));
+      } else {
+        btnStaff.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow';
+        btnAdmin.className = 'py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
+        roleDesc.textContent = 'Mode operasional kasir: Catat transaksi, daftar pelanggan, dan tukar poin.';
+        rolePill.textContent = 'Mode: Staff / Cashier';
+        rolePill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white';
+        userTitle.textContent = 'Nadia Sari (Staff Kasir)';
+        lockBadges.forEach(el => el.classList.remove('hidden'));
+
+        // Jika Staff sedang berada di halaman khusus Admin, arahkan ke Transaksi
+        if (currentRoute === 'promotions' || currentRoute === 'analytics') {
+          currentRoute = 'transactions';
+        }
+      }
+
+      if (!silent) {
+        showToast(`Beralih ke peran ${newRole === 'admin' ? 'Admin / Business Owner' : 'Staff / Cashier'}`, 'success');
+      }
+      renderCurrentPage();
+    }
+
+    function navigate(route) {
+      if (state.role === 'staff' && (route === 'promotions' || route === 'analytics')) {
+        showToast('Akses terbatas! Modul ini hanya tersedia untuk Admin / Business Owner.', 'warning');
+        return;
+      }
+      currentRoute = route;
+      closeMobileSidebar();
+      renderCurrentPage();
+    }
+
+    function updateSidebarBadges() {
+      const badge = document.getElementById('navCustBadge');
+      if (badge) badge.textContent = state.customers.length;
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        const isLocked = state.role === 'staff' && (target === 'promotions' || target === 'analytics');
+        if (target === currentRoute) {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-gradient-to-r from-terracotta-500 to-coffee-600 text-white shadow-md shadow-coffee-950/40';
+        } else if (isLocked) {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-500 hover:bg-slate-800/40 cursor-not-allowed';
+        } else {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800/80 hover:text-white';
+        }
+      });
+    }
+
+    function renderCurrentPage() {
+      updateSidebarBadges();
+      const titleMap = {
+        dashboard: ['Dashboard Overview', 'Ringkasan performa bisnis kuliner, loyalitas pelanggan, dan transaksi terkini.'],
+        customers: ['Customer Management', 'Kelola database pelanggan, segmentasi aktivitas, dan riwayat pembelian.'],
+        transactions: ['Transaction Management (POS)', 'Catat pesanan menu makanan & minuman, hitung promo, dan akumulasi poin otomatis.'],
+        loyalty: ['Loyalty & Rewards Program', 'Aturan perolehan poin, katalog penukaran reward, dan saldo poin pelanggan.'],
+        promotions: ['Promotion Management', 'Buat kampanye diskon bertarget berdasarkan segmen perilaku pelanggan.'],
+        analytics: ['Customer Analytics & Insights', 'Analisis retensi, menu terlaris, pelanggan VIP, serta deteksi churn (>30 hari).']
+      };
+
+      const [title, sub] = titleMap[currentRoute] || titleMap.dashboard;
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageSubtitle').textContent = sub;
+
+      const container = document.getElementById('appContainer');
+      if (currentRoute === 'dashboard') container.innerHTML = renderDashboardView();
+      else if (currentRoute === 'customers') container.innerHTML = renderCustomersView();
+      else if (currentRoute === 'transactions') container.innerHTML = renderTransactionsView();
+      else if (currentRoute === 'loyalty') container.innerHTML = renderLoyaltyView();
+      else if (currentRoute === 'promotions') container.innerHTML = renderPromotionsView();
+      else if (currentRoute === 'analytics') container.innerHTML = renderAnalyticsView();
+
+      lucide.createIcons();
+    }
+
+    /*************************************************************************
+     * 4. MODUL 1: DASHBOARD OVERVIEW
+     *************************************************************************/
+    function renderDashboardView() {
+      const totalCustomers = state.customers.length;
+      const totalTrx = state.transactions.length;
+      const totalRevenue = state.transactions.reduce((sum, t) => sum + t.total, 0);
+      const newCustomersMonth = state.customers.filter(c => daysBetween(c.joinDate) <= 30).length;
+
+      // Data 7 hari terakhir untuk grafik interaktif
+      const last7Days = [];
+      for (let i = 6; i >= 0; i--) {
+        const dStr = daysAgoStr(i);
+        const dayTrx = state.transactions.filter(t => t.date === dStr);
+        const rev = dayTrx.reduce((s, t) => s + t.total, 0);
+        last7Days.push({
+          date: dStr,
+          label: formatDateIndo(dStr).slice(0, 6),
+          revenue: rev,
+          count: dayTrx.length
+        });
+      }
+      const maxRev = Math.max(...last7Days.map(d => d.revenue), 150000);
+
+      // Pelanggan terbaru (urut tanggal daftar terbaru)
+      const recentCustomers = [...state.customers]
+        .sort((a, b) => b.joinDate.localeCompare(a.joinDate))
+        .slice(0, 5);
+
+      // Transaksi terakhir
+      const recentTrx = [...state.transactions]
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
+        .slice(0, 5);
+
+      return `
+        <div class="tab-fade space-y-6">
+          <!-- 4 Kartu KPI Utama -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pelanggan</span>
+                <div class="w-10 h-10 rounded-xl bg-terracotta-50 text-terracotta-600 flex items-center justify-center">
+                  <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-3">${totalCustomers}</p>
+              <p class="text-xs text-emerald-600 font-medium mt-1.5 flex items-center gap-1">
+                <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> +${newCustomersMonth} pelanggan baru (30 hari)
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Transaksi</span>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                  <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-3">${totalTrx}</p>
+              <p class="text-xs text-slate-500 font-medium mt-1.5">Tercatat terintegrasi ke poin member</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Penjualan</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-3">${formatRupiah(totalRevenue)}</p>
+              <p class="text-xs text-emerald-600 font-medium mt-1.5">Rata-rata ${formatRupiah(totalTrx ? totalRevenue / totalTrx : 0)} / order</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs hover:shadow-md transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pelanggan Baru</span>
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="user-plus" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-3">${newCustomersMonth}</p>
+              <p class="text-xs text-slate-500 font-medium mt-1.5">Terdaftar dalam 30 hari terakhir</p>
+            </div>
+          </div>
+
+          <!-- Grafik Tren Penjualan 7 Hari & Ringkasan Loyalitas -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-cream-200 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <div>
+                  <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Tren Penjualan 7 Hari Terakhir</h3>
+                  <p class="text-xs text-slate-500">Arahkan kursor (hover) pada batang grafik untuk detail nominal & jumlah transaksi</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-cream-100 text-coffee-700 text-xs font-semibold">Update Real-time</span>
+              </div>
+
+              <!-- Interactive Bar Chart -->
+              <div class="h-60 flex items-end justify-between gap-2 sm:gap-4 pt-8 pb-2 px-2 border-b border-slate-100 relative">
+                ${last7Days.map(d => {
+                  const pct = Math.max(8, Math.round((d.revenue / maxRev) * 100));
+                  return `
+                    <div class="flex-1 flex flex-col items-center h-full justify-end group relative">
+                      <!-- Tooltip saat hover -->
+                      <div class="opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-150 absolute -top-12 z-10 bg-slate-900 text-white text-[11px] rounded-xl px-2.5 py-1.5 shadow-lg whitespace-nowrap text-center">
+                        <p class="font-bold text-amber-300">${formatRupiah(d.revenue)}</p>
+                        <p class="text-slate-300">${d.count} Transaksi</p>
+                      </div>
+                      <div style="height: ${pct}%" class="w-full max-w-[44px] rounded-t-xl bg-gradient-to-t from-coffee-700 to-terracotta-500 group-hover:from-emerald-600 group-hover:to-emerald-400 transition-all duration-300 shadow-xs cursor-pointer relative">
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="flex justify-between gap-2 sm:gap-4 px-2 pt-2.5">
+                ${last7Days.map(d => `
+                  <div class="flex-1 text-center">
+                    <span class="text-[11px] font-medium text-slate-500">${d.label}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Kartu Status Segmen Pelanggan -->
+            <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-2xs flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Kesehatan Pelanggan</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Distribusi keaktifan member saat ini</p>
+
+                <div class="mt-5 space-y-4">
+                  ${(() => {
+                    let vip = 0, active = 0, dormant = 0;
+                    state.customers.forEach(c => {
+                      const m = getCustomerMetrics(c);
+                      if (m.segment === 'dormant') dormant++;
+                      else if (m.segment === 'vip') vip++;
+                      else active++;
+                    });
+                    const total = Math.max(1, state.customers.length);
+                    return `
+                      <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                          <span class="text-amber-800 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Pelanggan VIP Setia</span>
+                          <span>${vip} orang (${Math.round(vip/total*100)}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden">
+                          <div class="h-full bg-amber-500 rounded-full" style="width: ${vip/total*100}%"></div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                          <span class="text-emerald-800 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Pelanggan Aktif & Baru</span>
+                          <span>${active} orang (${Math.round(active/total*100)}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden">
+                          <div class="h-full bg-emerald-500 rounded-full" style="width: ${active/total*100}%"></div>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                          <span class="text-rose-700 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Tidak Aktif (&gt;30 Hari)</span>
+                          <span>${dormant} orang (${Math.round(dormant/total*100)}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden">
+                          <div class="h-full bg-rose-500 rounded-full" style="width: ${dormant/total*100}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  })()}
+                </div>
+              </div>
+
+              <div class="mt-6 p-3.5 rounded-xl bg-terracotta-50 border border-terracotta-100">
+                <p class="text-xs font-semibold text-coffee-800 flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-terracotta-500"></i> Rekomendasi CRM
+                </p>
+                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                  Terdapat pelanggan yang belum kembali &gt;30 hari. Gunakan promo <strong>KANGEN30</strong> untuk menarik mereka kembali.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daftar Pelanggan Terbaru & Transaksi Terakhir -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Pelanggan Terbaru -->
+            <div class="bg-white rounded-2xl border border-cream-200 shadow-2xs overflow-hidden">
+              <div class="px-6 py-4 border-b border-cream-100 flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-slate-900">Pelanggan Terbaru</h3>
+                <button onclick="navigate('customers')" class="text-xs font-semibold text-terracotta-600 hover:underline">Lihat Semua →</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-cream-50 text-[11px] uppercase text-slate-500 font-semibold">
+                      <th class="py-3 px-4">Nama & No. HP</th>
+                      <th class="py-3 px-4">Tgl Daftar</th>
+                      <th class="py-3 px-4 text-right">Saldo Poin</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    ${recentCustomers.map(c => `
+                      <tr class="hover:bg-cream-50/70 transition">
+                        <td class="py-3 px-4">
+                          <p class="font-semibold text-slate-800">${c.name}</p>
+                          <p class="text-xs text-slate-500">${c.phone}</p>
+                        </td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${formatDateIndo(c.joinDate)}</td>
+                        <td class="py-3 px-4 text-right">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">
+                            ${c.points} pts
+                          </span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Transaksi Terakhir -->
+            <div class="bg-white rounded-2xl border border-cream-200 shadow-2xs overflow-hidden">
+              <div class="px-6 py-4 border-b border-cream-100 flex items-center justify-between">
+                <h3 class="font-display font-bold text-base text-slate-900">Transaksi Terakhir</h3>
+                <button onclick="navigate('transactions')" class="text-xs font-semibold text-terracotta-600 hover:underline">Semua Transaksi →</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-cream-50 text-[11px] uppercase text-slate-500 font-semibold">
+                      <th class="py-3 px-4">ID & Pelanggan</th>
+                      <th class="py-3 px-4">Tanggal</th>
+                      <th class="py-3 px-4 text-right">Total Bayar</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    ${recentTrx.map(t => {
+                      const cust = state.customers.find(c => c.id === t.customerId);
+                      return `
+                        <tr class="hover:bg-cream-50/70 transition">
+                          <td class="py-3 px-4">
+                            <p class="font-semibold text-slate-800">${cust ? cust.name : 'Tamu'}</p>
+                            <p class="text-[11px] text-slate-500">${t.id} • +${t.pointsEarned} poin</p>
+                          </td>
+                          <td class="py-3 px-4 text-xs text-slate-600">${formatDateIndo(t.date)}</td>
+                          <td class="py-3 px-4 text-right font-bold text-slate-900">${formatRupiah(t.total)}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * 5. MODUL 2: CUSTOMER MANAGEMENT (DATABASE PELANGGAN)
+     *************************************************************************/
+    function renderCustomersView() {
+      const filtered = state.customers.filter(c => {
+        const q = custSearchQuery.toLowerCase();
+        const matchText = c.name.toLowerCase().includes(q) || c.phone.includes(q) || (c.email && c.email.toLowerCase().includes(q));
+        if (!matchText) return false;
+        if (custSegmentFilter === 'all') return true;
+        const m = getCustomerMetrics(c);
+        return m.segment === custSegmentFilter;
+      });
+
+      return `
+        <div class="tab-fade space-y-5">
+          <!-- Toolbar Search, Filter & Add -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl border border-cream-200 shadow-2xs flex flex-col lg:flex-row gap-3 justify-between items-stretch lg:items-center">
+            <div class="flex flex-col sm:flex-row gap-3 flex-1">
+              <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input
+                  type="text"
+                  value="${custSearchQuery}"
+                  oninput="handleCustomerSearch(this.value)"
+                  placeholder="Cari nama pelanggan atau nomor HP..."
+                  class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500"
+                />
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${[
+                  { id: 'all', label: 'Semua' },
+                  { id: 'vip', label: 'VIP' },
+                  { id: 'active', label: 'Aktif' },
+                  { id: 'dormant', label: 'Tidak Aktif >30h' }
+                ].map(f => `
+                  <button onclick="setCustomerFilter('${f.id}')" class="px-3 py-2 rounded-xl text-xs font-semibold border transition ${custSegmentFilter === f.id ? 'bg-coffee-700 text-white border-coffee-700' : 'bg-cream-50 text-slate-600 border-cream-200 hover:bg-cream-100'}">
+                    ${f.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <button onclick="openCustomerFormModal()" class="px-4 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition shrink-0">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span>Tambah Pelanggan Baru</span>
+            </button>
+          </div>
+
+          <!-- Tabel Database Pelanggan -->
+          <div class="bg-white rounded-2xl border border-cream-200 shadow-2xs overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-cream-100/80 text-[11px] uppercase tracking-wider text-slate-600 font-bold border-b border-cream-200">
+                    <th class="py-3.5 px-4">Pelanggan</th>
+                    <th class="py-3.5 px-4">Status Segmen</th>
+                    <th class="py-3.5 px-4 text-center">Transaksi</th>
+                    <th class="py-3.5 px-4 text-right">Total Belanja</th>
+                    <th class="py-3.5 px-4 text-right">Saldo Poin</th>
+                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  ${filtered.length === 0 ? `
+                    <tr>
+                      <td colspan="6" class="py-10 text-center text-slate-400">Tidak ada data pelanggan yang sesuai dengan pencarian/filter.</td>
+                    </tr>
+                  ` : filtered.map(c => {
+                    const m = getCustomerMetrics(c);
+                    return `
+                      <tr class="hover:bg-cream-50/70 transition">
+                        <td class="py-3.5 px-4">
+                          <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-coffee-100 text-coffee-800 font-display font-bold text-xs flex items-center justify-center shrink-0">
+                              ${c.name.split(' ').map(n => n[0]).slice(0,2).join('').toUpperCase()}
+                            </div>
+                            <div>
+                              <p class="font-bold text-slate-900">${c.name}</p>
+                              <p class="text-xs text-slate-500">${c.phone} • Fav: <span class="text-coffee-700 font-medium">${c.favorite || '-'}</span></p>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                          <span class="inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold border ${m.segmentBadge}">
+                            ${m.segmentLabel}
+                          </span>
+                          <p class="text-[11px] text-slate-400 mt-1">Terakhir: ${formatDateIndo(m.lastTrxDate)}</p>
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-semibold text-slate-800">${m.trxCount}x</td>
+                        <td class="py-3.5 px-4 text-right font-semibold text-slate-800">${formatRupiah(m.totalSpent)}</td>
+                        <td class="py-3.5 px-4 text-right">
+                          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i data-lucide="award" class="w-3.5 h-3.5"></i> ${c.points}
+                          </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                          <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openCustomerDetailModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                              Detail & Riwayat
+                            </button>
+                            <button onclick="openCustomerFormModal('${c.id}')" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 transition" title="Edit Data">
+                              <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCustomerSearch(val) {
+      custSearchQuery = val;
+      renderCurrentPage();
+    }
+
+    function setCustomerFilter(seg) {
+      custSegmentFilter = seg;
+      renderCurrentPage();
+    }
+
+    /*************************************************************************
+     * 6. MODUL 3: TRANSACTION MANAGEMENT (POS KASIR & RIWAYAT)
+     *************************************************************************/
+    let selectedPosCustomer = '';
+    let selectedPosPromo = '';
+    let usePosPoints = false;
+
+    function renderTransactionsView() {
+      if (!selectedPosCustomer && state.customers.length > 0) {
+        selectedPosCustomer = state.customers[0].id;
+      }
+      const customerObj = state.customers.find(c => c.id === selectedPosCustomer);
+      const activePromos = state.promotions.filter(p => p.active);
+
+      // Hitung keranjang
+      let subtotal = 0;
+      const cartList = [];
+      Object.entries(posCart).forEach(([menuId, qty]) => {
+        if (qty > 0) {
+          const item = MENU_ITEMS.find(m => m.id === menuId);
+          if (item) {
+            subtotal += item.price * qty;
+            cartList.push({ ...item, qty });
+          }
+        }
+      });
+
+      // Hitung diskon promo
+      let promoDiscount = 0;
+      let promoStatusMsg = '';
+      if (selectedPosPromo && subtotal > 0) {
+        const promo = activePromos.find(p => p.code === selectedPosPromo);
+        if (promo) {
+          const m = customerObj ? getCustomerMetrics(customerObj) : null;
+          let eligible = true;
+          if (promo.targetSegment === 'dormant' && m && m.segment !== 'dormant') {
+            eligible = false;
+            promoStatusMsg = 'Promo ini khusus pelanggan tidak aktif >30 hari.';
+          } else if (promo.targetSegment === 'vip' && m && m.segment !== 'vip') {
+            eligible = false;
+            promoStatusMsg = 'Promo ini khusus pelanggan VIP Setia.';
+          }
+
+          if (eligible) {
+            promoDiscount = promo.discountType === 'percent'
+              ? Math.round(subtotal * (promo.discountValue / 100))
+              : promo.discountValue;
+            promoStatusMsg = `Promo ${promo.code} diterapkan (-${formatRupiah(promoDiscount)})`;
+          }
+        }
+      }
+
+      // Hitung diskon tukar 100 poin = Rp20.000
+      const canRedeemPoints = customerObj && customerObj.points >= 100 && subtotal > 0;
+      const pointDiscount = (usePosPoints && canRedeemPoints) ? 20000 : 0;
+
+      const totalDiscount = Math.min(subtotal, promoDiscount + pointDiscount);
+      const grandTotal = Math.max(0, subtotal - totalDiscount);
+      const pointsEarned = Math.floor(grandTotal / state.pointRate);
+
+      const sortedTransactions = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+      return `
+        <div class="tab-fade space-y-6">
+          <!-- Panel POS / Buat Transaksi Baru -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Katalog Menu FnB -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Pilih Menu Makanan & Minuman</h3>
+                  <p class="text-xs text-slate-500">Klik tombol + untuk menambahkan pesanan ke keranjang</p>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-cream-100 text-coffee-700">${MENU_ITEMS.length} Menu</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[440px] overflow-y-auto pr-1">
+                ${MENU_ITEMS.map(item => {
+                  const qty = posCart[item.id] || 0;
+                  return `
+                    <div class="p-3.5 rounded-xl border ${qty > 0 ? 'border-terracotta-500 bg-terracotta-50/40' : 'border-slate-200 bg-cream-50/40'} flex items-center justify-between gap-2 transition">
+                      <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-coffee-600">${item.category}</span>
+                        <p class="font-semibold text-sm text-slate-900 truncate">${item.name}</p>
+                        <p class="text-xs font-bold text-emerald-700 mt-0.5">${formatRupiah(item.price)}</p>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        ${qty > 0 ? `
+                          <button onclick="updateCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold hover:bg-slate-100 flex items-center justify-center">-</button>
+                          <span class="w-5 text-center text-xs font-extrabold text-slate-900">${qty}</span>
+                        ` : ''}
+                        <button onclick="updateCartQty('${item.id}', 1)" class="w-8 h-8 rounded-lg bg-terracotta-500 hover:bg-terracotta-600 text-white font-bold flex items-center justify-center shadow-xs">+</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Panel Ringkasan Pembayaran & Poin -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Detail Pesanan</h3>
+                  <button onclick="openCustomerFormModal()" class="text-xs font-semibold text-terracotta-600 hover:underline flex items-center gap-1">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> + Pelanggan Baru
+                  </button>
+                </div>
+
+                <!-- Pilih Pelanggan -->
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Pelanggan Member</label>
+                  <select onchange="selectedPosCustomer = this.value; usePosPoints = false; renderCurrentPage();" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-cream-50/50 focus:outline-none focus:border-terracotta-500">
+                    ${state.customers.map(c => `
+                      <option value="${c.id}" ${c.id === selectedPosCustomer ? 'selected' : ''}>
+                        ${c.name} (${c.points} Poin) — ${c.phone}
+                      </option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <!-- Daftar Item di Keranjang -->
+                <div class="bg-cream-50 rounded-xl p-3 border border-cream-200 min-h-[110px] max-h-40 overflow-y-auto space-y-2">
+                  ${cartList.length === 0 ? `
+                    <p class="text-xs text-slate-400 text-center py-6">Belum ada menu yang dipilih.</p>
+                  ` : cartList.map(i => `
+                    <div class="flex justify-between items-center text-xs">
+                      <span class="font-medium text-slate-800">${i.qty}x ${i.name}</span>
+                      <span class="font-semibold text-slate-900">${formatRupiah(i.price * i.qty)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Kode Promo & Tukar Poin -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kode Promo Aktif</label>
+                    <select onchange="selectedPosPromo = this.value; renderCurrentPage();" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-medium bg-white">
+                      <option value="">-- Tanpa Promo --</option>
+                      ${activePromos.map(p => `
+                        <option value="${p.code}" ${selectedPosPromo === p.code ? 'selected' : ''}>
+                          ${p.code} (${p.discountType === 'percent' ? p.discountValue + '%' : formatRupiah(p.discountValue)})
+                        </option>
+                      `).join('')}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tukar Poin (100 Poin)</label>
+                    <button
+                      type="button"
+                      onclick="togglePosPoints()"
+                      ${!canRedeemPoints ? 'disabled' : ''}
+                      class="w-full py-2 px-2.5 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 ${
+                        !canRedeemPoints
+                          ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
+                          : usePosPoints
+                            ? 'bg-emerald-600 text-white border-emerald-600'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                      }">
+                      <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+                      <span>${usePosPoints ? 'Diskon Rp20rb Aktif' : 'Potongan Rp20.000'}</span>
+                    </button>
+                  </div>
+                </div>
+                ${promoStatusMsg ? `<p class="text-[11px] font-medium ${promoDiscount > 0 ? 'text-emerald-600' : 'text-rose-600'}">${promoStatusMsg}</p>` : ''}
+              </div>
+
+              <!-- Total & Tombol Simpan -->
+              <div class="pt-4 mt-4 border-t border-slate-200 space-y-2">
+                <div class="flex justify-between text-xs text-slate-500">
+                  <span>Subtotal</span>
+                  <span>${formatRupiah(subtotal)}</span>
+                </div>
+                <div class="flex justify-between text-xs text-emerald-600 font-medium">
+                  <span>Total Diskon (Promo & Poin)</span>
+                  <span>- ${formatRupiah(totalDiscount)}</span>
+                </div>
+                <div class="flex justify-between items-center text-base font-display font-extrabold text-slate-900 pt-1">
+                  <span>Total Pembayaran</span>
+                  <span>${formatRupiah(grandTotal)}</span>
+                </div>
+                <div class="flex items-center justify-between bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200 text-xs">
+                  <span class="text-emerald-800 font-medium">Estimasi Poin Didapat:</span>
+                  <span class="font-bold text-emerald-700">+${pointsEarned} Poin</span>
+                </div>
+
+                <button onclick="submitNewTransaction()" class="w-full py-3 rounded-xl bg-coffee-700 hover:bg-coffee-800 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2 mt-2">
+                  <i data-lucide="check-circle" class="w-4 h-4"></i>
+                  <span>Simpan & Selesaikan Transaksi</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Riwayat Transaksi Lengkap -->
+          <div class="bg-white rounded-2xl border border-cream-200 shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 border-b border-cream-200 flex items-center justify-between">
+              <h3 class="font-display font-bold text-base text-slate-900">Riwayat Transaksi Pelanggan (${sortedTransactions.length})</h3>
+              <span class="text-xs text-slate-500">Aturan Poin: Rp${state.pointRate.toLocaleString('id-ID')} = 1 Poin</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-cream-50 text-[11px] uppercase text-slate-500 font-bold border-b border-cream-200">
+                    <th class="py-3 px-4">ID Transaksi</th>
+                    <th class="py-3 px-4">Tanggal</th>
+                    <th class="py-3 px-4">Pelanggan</th>
+                    <th class="py-3 px-4">Item yang Dibeli</th>
+                    <th class="py-3 px-4 text-right">Total Bayar</th>
+                    <th class="py-3 px-4 text-right">Poin Didapat</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  ${sortedTransactions.map(t => {
+                    const cust = state.customers.find(c => c.id === t.customerId);
+                    const itemSummary = t.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+                    return `
+                      <tr class="hover:bg-cream-50/70 transition">
+                        <td class="py-3 px-4 font-mono text-xs font-bold text-coffee-700">${t.id}</td>
+                        <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${formatDateIndo(t.date)}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">${cust ? cust.name : 'Pelanggan Umum'}</td>
+                        <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title="${itemSummary}">${itemSummary}</td>
+                        <td class="py-3 px-4 text-right font-bold text-slate-900">
+                          ${formatRupiah(t.total)}
+                          ${t.discount > 0 ? `<span class="block text-[10px] text-emerald-600 font-medium">Hemat ${formatRupiah(t.discount)}</span>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs">+${t.pointsEarned} pts</span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateCartQty(menuId, delta) {
+      const next = (posCart[menuId] || 0) + delta;
+      if (next <= 0) delete posCart[menuId];
+      else posCart[menuId] = next;
+      renderCurrentPage();
+    }
+
+    function togglePosPoints() {
+      usePosPoints = !usePosPoints;
+      renderCurrentPage();
+    }
+
+    function submitNewTransaction() {
+      const customerObj = state.customers.find(c => c.id === selectedPosCustomer);
+      if (!customerObj) {
+        showToast('Silakan pilih pelanggan terlebih dahulu.', 'warning');
+        return;
+      }
+
+      const items = [];
+      let subtotal = 0;
+      Object.entries(posCart).forEach(([menuId, qty]) => {
+        if (qty > 0) {
+          const m = MENU_ITEMS.find(x => x.id === menuId);
+          if (m) {
+            items.push({ menuId: m.id, name: m.name, qty, price: m.price });
+            subtotal += m.price * qty;
+          }
+        }
+      });
+
+      if (items.length === 0) {
+        showToast('Keranjang masih kosong! Pilih minimal 1 menu makanan/minuman.', 'warning');
+        return;
+      }
+
+      // Hitung diskon
+      let promoDiscount = 0;
+      let usedPromoLabel = '-';
+      if (selectedPosPromo) {
+        const promo = state.promotions.find(p => p.code === selectedPosPromo && p.active);
+        if (promo) {
+          const m = getCustomerMetrics(customerObj);
+          const eligible =
+            (promo.targetSegment === 'all') ||
+            (promo.targetSegment === 'dormant' && m.segment === 'dormant') ||
+            (promo.targetSegment === 'vip' && m.segment === 'vip') ||
+            (promo.targetSegment === 'new' && m.segment === 'new');
+          if (eligible) {
+            promoDiscount = promo.discountType === 'percent'
+              ? Math.round(subtotal * (promo.discountValue / 100))
+              : promo.discountValue;
+            usedPromoLabel = promo.code;
+          }
+        }
+      }
+
+      let pointDiscount = 0;
+      if (usePosPoints && customerObj.points >= 100) {
+        pointDiscount = 20000;
+        customerObj.points -= 100;
+        state.redemptions.unshift({
+          id: 'RED-' + String(state.redemptions.length + 1).padStart(2, '0'),
+          date: TODAY.toISOString().split('T')[0],
+          customerId: customerObj.id,
+          rewardTitle: 'Diskon POS Rp20.000',
+          pointsUsed: 100
+        });
+      }
+
+      const totalDiscount = Math.min(subtotal, promoDiscount + pointDiscount);
+      const grandTotal = Math.max(0, subtotal - totalDiscount);
+      const pointsEarned = Math.floor(grandTotal / state.pointRate);
+
+      // Tambah poin baru
+      customerObj.points += pointsEarned;
+
+      const newTrx = {
+        id: 'TRX-' + (1001 + state.transactions.length),
+        date: TODAY.toISOString().split('T')[0],
+        customerId: customerObj.id,
+        items,
+        subtotal,
+        discount: totalDiscount,
+        total: grandTotal,
+        pointsEarned,
+        promoUsed: usedPromoLabel
+      };
+
+      state.transactions.unshift(newTrx);
+      posCart = {};
+      selectedPosPromo = '';
+      usePosPoints = false;
+      saveState();
+      renderCurrentPage();
+      showToast(`Transaksi ${newTrx.id} tersimpan! ${customerObj.name} mendapat +${pointsEarned} poin.`, 'success');
+    }
+
+    /*************************************************************************
+     * 7. MODUL 4: LOYALTY & REWARDS PROGRAM
+     *************************************************************************/
+    function renderLoyaltyView() {
+      const sortedCustomers = [...state.customers].sort((a, b) => b.points - a.points);
+
+      return `
+        <div class="tab-fade space-y-6">
+          <!-- Banner Aturan Poin & Tukar Poin Cepat -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-gradient-to-br from-coffee-800 via-coffee-700 to-terracotta-600 rounded-2xl p-6 text-white shadow-lg flex flex-col justify-between">
+              <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Skema Loyalitas BinsEatery
+                </span>
+                <h3 class="font-display font-extrabold text-xl sm:text-2xl mt-3">
+                  Setiap Pembelian ${formatRupiah(state.pointRate)} = 1 Poin Loyalitas
+                </h3>
+                <p class="text-xs sm:text-sm text-cream-100/90 mt-2 leading-relaxed max-w-xl">
+                  Poin terakumulasi otomatis setiap transaksi selesai dicatat dan dapat ditukarkan pelanggan dengan voucher diskon maupun menu favorit.
+                </p>
+              </div>
+
+              ${state.role === 'admin' ? `
+                <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center gap-3">
+                  <label class="text-xs font-semibold text-amber-200">Pengaturan Rasio Poin (Admin):</label>
+                  <div class="flex items-center gap-2">
+                    <input id="pointRateInput" type="number" step="1000" min="1000" value="${state.pointRate}" class="w-32 px-3 py-1.5 rounded-xl bg-white/10 border border-white/25 text-white text-xs font-bold focus:outline-none" />
+                    <button onclick="updatePointRate()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                      Simpan Rasio
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <p class="mt-4 text-xs text-amber-200/90 flex items-center gap-1.5">
+                  <i data-lucide="info" class="w-4 h-4"></i> Kasir dapat membantu pelanggan menukarkan poin di katalog reward di bawah ini.
+                </p>
+              `}
+            </div>
+
+            <!-- Form Penukaran Poin Langsung -->
+            <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs">
+              <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                <i data-lucide="gift" class="w-5 h-5 text-terracotta-500"></i> Tukar Poin Pelanggan
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5 mb-4">Pilih pelanggan & hadiah untuk klaim langsung</p>
+
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Pelanggan</label>
+                  <select id="redeemCustSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium bg-cream-50">
+                    ${sortedCustomers.map(c => `
+                      <option value="${c.id}">${c.name} — Saldo: ${c.points} Poin</option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Reward</label>
+                  <select id="redeemRewardSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium bg-cream-50">
+                    ${DEFAULT_REWARDS.map(r => `
+                      <option value="${r.id}">${r.title} (${r.pointsCost} Poin)</option>
+                    `).join('')}
+                  </select>
+                </div>
+
+                <button onclick="processRewardRedemption()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 mt-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i> Konfirmasi Penukaran Poin
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Katalog Reward -->
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 mb-3">Katalog Reward Tersedia</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${DEFAULT_REWARDS.map(r => `
+                <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs flex flex-col justify-between hover:border-terracotta-300 transition">
+                  <div>
+                    <div class="flex items-center justify-between mb-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${r.badge}</span>
+                      <span class="font-display font-extrabold text-sm text-emerald-700">${r.pointsCost} Poin</span>
+                    </div>
+                    <h4 class="font-display font-bold text-base text-slate-900">${r.title}</h4>
+                    <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${r.desc}</p>
+                  </div>
+                  <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">Syarat: ≥ ${r.pointsCost} pts</span>
+                    <button onclick="quickSelectReward('${r.id}')" class="text-xs font-semibold text-terracotta-600 hover:underline">Pilih Reward ↑</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Saldo Poin Pelanggan & Riwayat Penukaran -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-cream-200 shadow-2xs overflow-hidden">
+              <div class="px-6 py-4 border-b border-cream-100">
+                <h3 class="font-display font-bold text-base text-slate-900">Peringkat Saldo Poin Pelanggan</h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-cream-50 text-[11px] uppercase text-slate-500 font-bold">
+                      <th class="py-3 px-4">Nama Pelanggan</th>
+                      <th class="py-3 px-4">No. Telepon</th>
+                      <th class="py-3 px-4 text-right">Saldo Poin</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    ${sortedCustomers.map(c => `
+                      <tr>
+                        <td class="py-3 px-4 font-semibold text-slate-900">${c.name}</td>
+                        <td class="py-3 px-4 text-xs text-slate-500">${c.phone}</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-emerald-700">${c.points} Poin</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-cream-200 shadow-2xs overflow-hidden">
+              <div class="px-6 py-4 border-b border-cream-100">
+                <h3 class="font-display font-bold text-base text-slate-900">Riwayat Penukaran Reward</h3>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-cream-50 text-[11px] uppercase text-slate-500 font-bold">
+                      <th class="py-3 px-4">Tanggal</th>
+                      <th class="py-3 px-4">Pelanggan</th>
+                      <th class="py-3 px-4">Reward</th>
+                      <th class="py-3 px-4 text-right">Poin</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    ${state.redemptions.map(red => {
+                      const c = state.customers.find(x => x.id === red.customerId);
+                      return `
+                        <tr>
+                          <td class="py-3 px-4 text-xs text-slate-500">${formatDateIndo(red.date)}</td>
+                          <td class="py-3 px-4 font-semibold text-slate-900">${c ? c.name : '-'}</td>
+                          <td class="py-3 px-4 text-xs text-slate-700">${red.rewardTitle}</td>
+                          <td class="py-3 px-4 text-right font-bold text-rose-600">-${red.pointsUsed}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updatePointRate() {
+      const val = parseInt(document.getElementById('pointRateInput').value, 10);
+      if (!val || val < 1000) {
+        showToast('Minimal rasio poin adalah Rp1.000.', 'warning');
+        return;
+      }
+      state.pointRate = val;
+      saveState();
+      renderCurrentPage();
+      showToast(`Rasio poin diperbarui: Rp${val.toLocaleString('id-ID')} = 1 Poin.`, 'success');
+    }
+
+    function quickSelectReward(rewardId) {
+      const sel = document.getElementById('redeemRewardSelect');
+      if (sel) {
+        sel.value = rewardId;
+        sel.focus();
+      }
+    }
+
+    function processRewardRedemption() {
+      const custId = document.getElementById('redeemCustSelect').value;
+      const rewardId = document.getElementById('redeemRewardSelect').value;
+      const customer = state.customers.find(c => c.id === custId);
+      const reward = DEFAULT_REWARDS.find(r => r.id === rewardId);
+
+      if (!customer || !reward) return;
+      if (customer.points < reward.pointsCost) {
+        showToast(`Poin ${customer.name} (${customer.points} pts) belum mencukupi untuk ${reward.title} (${reward.pointsCost} pts).`, 'error');
+        return;
+      }
+
+      customer.points -= reward.pointsCost;
+      state.redemptions.unshift({
+        id: 'RED-' + String(state.redemptions.length + 1).padStart(2, '0'),
+        date: TODAY.toISOString().split('T')[0],
+        customerId: customer.id,
+        rewardTitle: reward.title,
+        pointsUsed: reward.pointsCost
+      });
+
+      saveState();
+      renderCurrentPage();
+      showToast(`Berhasil! ${customer.name} menukarkan ${reward.pointsCost} poin untuk ${reward.title}.`, 'success');
+    }
+
+    /*************************************************************************
+     * 8. MODUL 5: PROMOTION MANAGEMENT (KHUSUS ADMIN)
+     *************************************************************************/
+    function countTargetCustomers(segment) {
+      if (segment === 'all') return state.customers.length;
+      return state.customers.filter(c => getCustomerMetrics(c).segment === segment).length;
+    }
+
+    function getSegmentNameIndo(segment) {
+      const map = {
+        all: 'Semua Pelanggan',
+        dormant: 'Pelanggan Tidak Aktif (>30 Hari)',
+        vip: 'Pelanggan Setia / VIP',
+        new: 'Pelanggan Baru'
+      };
+      return map[segment] || segment;
+    }
+
+    function renderPromotionsView() {
+      return `
+        <div class="tab-fade space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-cream-200 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">Kampanye & Kode Promosi Bertarget</h3>
+              <p class="text-xs text-slate-500">Buat kode promo khusus berdasarkan perilaku transaksi pelanggan agar promosi lebih tepat sasaran.</p>
+            </div>
+            <button onclick="openPromoModal()" class="px-4 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> Buat Promo Baru
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            ${state.promotions.map(p => {
+              const targetCount = countTargetCustomers(p.targetSegment);
+              return `
+                <div class="bg-white rounded-2xl p-5 border ${p.active ? 'border-cream-200' : 'border-slate-200 opacity-75'} shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-3 py-1 rounded-lg bg-coffee-900 text-amber-300 font-mono font-bold text-xs tracking-wider">${p.code}</span>
+                      <button onclick="togglePromoStatus('${p.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${p.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">
+                        ${p.active ? '● Aktif' : '○ Nonaktif'}
+                      </button>
+                    </div>
+                    <h4 class="font-display font-bold text-base text-slate-900">${p.title}</h4>
+                    <p class="font-display font-extrabold text-xl text-terracotta-600 mt-1">
+                      ${p.discountType === 'percent' ? `Diskon ${p.discountValue}%` : `Potongan ${formatRupiah(p.discountValue)}`}
+                    </p>
+
+                    <div class="mt-4 space-y-2 text-xs text-slate-600 bg-cream-50 p-3 rounded-xl border border-cream-200">
+                      <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Target Segmen:</span>
+                        <span class="font-semibold text-slate-800">${getSegmentNameIndo(p.targetSegment)}</span>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Jumlah Penerima:</span>
+                        <span class="font-bold text-emerald-700">${targetCount} Pelanggan</span>
+                      </div>
+                      <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Periode:</span>
+                        <span class="font-medium">${formatDateIndo(p.startDate)} - ${formatDateIndo(p.endDate)}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button onclick="broadcastPromo('${p.id}')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5 text-amber-300"></i>
+                    <span>Kirim Blast ke Target (${targetCount})</span>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePromoStatus(promoId) {
+      const p = state.promotions.find(x => x.id === promoId);
+      if (p) {
+        p.active = !p.active;
+        saveState();
+        renderCurrentPage();
+        showToast(`Status promo ${p.code} diubah menjadi ${p.active ? 'Aktif' : 'Nonaktif'}.`, 'success');
+      }
+    }
+
+    function broadcastPromo(promoId) {
+      const p = state.promotions.find(x => x.id === promoId);
+      if (!p) return;
+      const count = countTargetCustomers(p.targetSegment);
+      showToast(`Simulasi WhatsApp/Email Blast kode "${p.code}" berhasil dikirim ke ${count} pelanggan (${getSegmentNameIndo(p.targetSegment)})!`, 'success');
+    }
+
+    /*************************************************************************
+     * 9. MODUL 6: CUSTOMER ANALYTICS (KHUSUS ADMIN)
+     *************************************************************************/
+    function renderAnalyticsView() {
+      const totalRevenue = state.transactions.reduce((s, t) => s + t.total, 0);
+      const aov = state.transactions.length ? totalRevenue / state.transactions.length : 0;
+
+      const customerStats = state.customers.map(c => ({
+        ...c,
+        metrics: getCustomerMetrics(c)
+      }));
+
+      const activeCount = customerStats.filter(c => c.metrics.segment !== 'dormant').length;
+      const dormantCustomers = customerStats
+        .filter(c => c.metrics.segment === 'dormant')
+        .sort((a, b) => b.metrics.daysSinceLastTrx - a.metrics.daysSinceLastTrx);
+
+      // Leaderboard pelanggan paling sering bertransaksi
+      const topCustomers = [...customerStats]
+        .sort((a, b) => b.metrics.trxCount - a.metrics.trxCount || b.metrics.totalSpent - a.metrics.totalSpent)
+        .slice(0, 5);
+
+      // Hitung popularitas menu
+      const menuCounts = {};
+      state.transactions.forEach(t => {
+        t.items.forEach(item => {
+          menuCounts[item.name] = (menuCounts[item.name] || 0) + item.qty;
+        });
+      });
+      const popularMenus = Object.entries(menuCounts)
+        .map(([name, qty]) => ({ name, qty }))
+        .sort((a, b) => b.qty - a.qty)
+        .slice(0, 6);
+      const maxMenuQty = popularMenus.length ? popularMenus[0].qty : 1;
+
+      return `
+        <div class="tab-fade space-y-6">
+          <!-- 3 Metrik Utama Perilaku Pelanggan -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs">
+              <span class="text-xs font-semibold uppercase text-slate-500">Rata-rata Nilai Transaksi (AOV)</span>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-2">${formatRupiah(aov)}</p>
+              <p class="text-xs text-slate-500 mt-1">Per satu kali kunjungan/struk belanja</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-cream-200 shadow-2xs">
+              <span class="text-xs font-semibold uppercase text-slate-500">Pelanggan Aktif (&lt;30 Hari)</span>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-emerald-600 mt-2">${activeCount} Pelanggan</p>
+              <p class="text-xs text-slate-500 mt-1">Bertransaksi dalam 1 bulan terakhir</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-rose-200 bg-rose-50/30 shadow-2xs">
+              <span class="text-xs font-semibold uppercase text-rose-700">Churn Alert (&gt;30 Hari)</span>
+              <p class="font-display font-extrabold text-2xl sm:text-3xl text-rose-600 mt-2">${dormantCustomers.length} Pelanggan</p>
+              <p class="text-xs text-rose-700/80 mt-1">Perlu dikirimkan promo win-back</p>
+            </div>
+          </div>
+
+          <!-- Leaderboard Top Customer & Menu Paling Populer -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Pelanggan Paling Sering Bertransaksi -->
+            <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-2xs">
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 mb-1">Pelanggan Paling Sering Bertransaksi</h3>
+              <p class="text-xs text-slate-500 mb-4">Berdasarkan frekuensi kunjungan & total kontribusi belanja</p>
+
+              <div class="space-y-3">
+                ${topCustomers.map((c, idx) => `
+                  <div class="flex items-center justify-between p-3 rounded-xl bg-cream-50 border border-cream-200">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg ${idx === 0 ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'} font-display font-extrabold text-xs flex items-center justify-center">
+                        #${idx + 1}
+                      </div>
+                      <div>
+                        <p class="font-bold text-sm text-slate-900">${c.name}</p>
+                        <p class="text-[11px] text-slate-500">${c.metrics.trxCount}x transaksi • ${c.points} poin</p>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-bold text-sm text-coffee-700">${formatRupiah(c.metrics.totalSpent)}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Menu Paling Populer -->
+            <div class="bg-white rounded-2xl p-6 border border-cream-200 shadow-2xs">
+              <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 mb-1">Menu Makanan & Minuman Terlaris</h3>
+              <p class="text-xs text-slate-500 mb-4">Ranking berdasarkan total porsi/cup terjual dari seluruh transaksi</p>
+
+              <div class="space-y-4">
+                ${popularMenus.map(m => `
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1">
+                      <span class="text-slate-800">${m.name}</span>
+                      <span class="text-coffee-700 font-bold">${m.qty} terjual</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-cream-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-coffee-700 to-terracotta-500 rounded-full" style="width: ${Math.round((m.qty / maxMenuQty) * 100)}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Deteksi Churn: Pelanggan Lama Tidak Bertransaksi (>30 Hari) -->
+          <div class="bg-white rounded-2xl border border-rose-200 shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 bg-rose-50/70 border-b border-rose-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display font-bold text-base text-rose-900 flex items-center gap-2">
+                  <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600"></i>
+                  Pelanggan Lama Tidak Bertransaksi (&gt;30 Hari / Churn Alert)
+                </h3>
+                <p class="text-xs text-rose-700">Daftar pelanggan yang berisiko berpindah ke kompetitor dan membutuhkan promo retensi.</p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-cream-50 text-[11px] uppercase text-slate-600 font-bold border-b border-cream-200">
+                    <th class="py-3 px-4">Nama Pelanggan</th>
+                    <th class="py-3 px-4">Menu Favorit</th>
+                    <th class="py-3 px-4">Transaksi Terakhir</th>
+                    <th class="py-3 px-4">Lama Tidak Kembali</th>
+                    <th class="py-3 px-4 text-right">Aksi Retensi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  ${dormantCustomers.length === 0 ? `
+                    <tr><td colspan="5" class="py-8 text-center text-slate-400">Luar biasa! Semua pelanggan aktif dalam 30 hari terakhir.</td></tr>
+                  ` : dormantCustomers.map(c => `
+                    <tr class="hover:bg-rose-50/30 transition">
+                      <td class="py-3.5 px-4">
+                        <p class="font-bold text-slate-900">${c.name}</p>
+                        <p class="text-xs text-slate-500">${c.phone} • Saldo: ${c.points} pts</p>
+                      </td>
+                      <td class="py-3.5 px-4 text-xs text-slate-700">${c.favorite || '-'}</td>
+                      <td class="py-3.5 px-4 text-xs text-slate-600">${formatDateIndo(c.metrics.lastTrxDate)}</td>
+                      <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">
+                          ${c.metrics.daysSinceLastTrx} Hari Lalu
+                        </span>
+                      </td>
+                      <td class="py-3.5 px-4 text-right">
+                        <button onclick="sendWinbackOffer('${c.id}')" class="px-3 py-1.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold shadow-2xs transition inline-flex items-center gap-1.5">
+                          <i data-lucide="send" class="w-3.5 h-3.5"></i> Tawarkan Promo Win-Back
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function sendWinbackOffer(custId) {
+      const c = state.customers.find(x => x.id === custId);
+      if (!c) return;
+      showToast(`Voucher Win-Back (KANGEN30) berhasil dikirim ke ${c.name} (${c.phone})!`, 'success');
+    }
+
+    /*************************************************************************
+     * 10. MODALS (TAMBAH/EDIT PELANGGAN, DETAIL PELANGGAN, BUAT PROMO BARU)
+     *************************************************************************/
+    function openModal(html) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const content = document.getElementById('modalContent');
+      content.innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    // Modal Tambah / Edit Pelanggan
+    function openCustomerFormModal(editId = null) {
+      const cust = editId ? state.customers.find(c => c.id === editId) : null;
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-display font-bold text-lg text-slate-900">${cust ? 'Edit Data Pelanggan' : 'Tambah Pelanggan Baru'}</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="saveCustomerForm(event, '${editId || ''}')" class="mt-4 space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+              <input id="custNameInput" required type="text" value="${cust ? cust.name : ''}" placeholder="Contoh: Rina Marlina" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Telepon / WA *</label>
+                <input id="custPhoneInput" required type="text" value="${cust ? cust.phone : ''}" placeholder="0812-XXXX-XXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Email (Opsional)</label>
+                <input id="custEmailInput" type="email" value="${cust ? cust.email : ''}" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Menu Favorit</label>
+              <input id="custFavInput" type="text" value="${cust ? cust.favorite : ''}" placeholder="Contoh: Kopi Susu Gula Aren Less Sugar" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500" />
+            </div>
+            <div class="pt-3 flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold shadow-sm">Simpan Data Pelanggan</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function saveCustomerForm(e, editId) {
+      e.preventDefault();
+      const name = document.getElementById('custNameInput').value.trim();
+      const phone = document.getElementById('custPhoneInput').value.trim();
+      const email = document.getElementById('custEmailInput').value.trim();
+      const favorite = document.getElementById('custFavInput').value.trim();
+
+      if (editId) {
+        const cust = state.customers.find(c => c.id === editId);
+        if (cust) {
+          cust.name = name;
+          cust.phone = phone;
+          cust.email = email;
+          cust.favorite = favorite;
+        }
+        showToast(`Data pelanggan ${name} berhasil diperbarui.`, 'success');
+      } else {
+        const newId = 'C' + String(state.customers.length + 1).padStart(3, '0');
+        state.customers.unshift({
+          id: newId,
+          name,
+          phone,
+          email,
+          favorite,
+          joinDate: TODAY.toISOString().split('T')[0],
+          points: 10 // Bonus 10 poin member baru
+        });
+        selectedPosCustomer = newId;
+        showToast(`Pelanggan baru ${name} berhasil didaftarkan (+10 bonus poin)!`, 'success');
+      }
+
+      saveState();
+      closeModal();
+      renderCurrentPage();
+    }
+
+    // Modal Detail & Riwayat Pelanggan
+    function openCustomerDetailModal(custId) {
+      const cust = state.customers.find(c => c.id === custId);
+      if (!cust) return;
+      const m = getCustomerMetrics(cust);
+
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-start justify-between pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display font-bold text-lg text-slate-900">${cust.name}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${m.segmentBadge}">${m.segmentLabel}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${cust.phone} • ${cust.email || 'Tanpa email'} • Member sejak ${formatDateIndo(cust.joinDate)}</p>
+            </div>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 my-4">
+            <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 text-center">
+              <p class="text-[11px] text-slate-500 font-medium">Total Transaksi</p>
+              <p class="font-display font-extrabold text-lg text-slate-900">${m.trxCount}x</p>
+            </div>
+            <div class="p-3 rounded-xl bg-cream-50 border border-cream-200 text-center">
+              <p class="text-[11px] text-slate-500 font-medium">Total Belanja</p>
+              <p class="font-display font-extrabold text-sm sm:text-base text-coffee-700">${formatRupiah(m.totalSpent)}</p>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+              <p class="text-[11px] text-emerald-700 font-medium">Saldo Poin</p>
+              <p class="font-display font-extrabold text-lg text-emerald-700">${cust.points}</p>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-600 mb-3"><strong>Menu Favorit:</strong> ${cust.favorite || '-'}</p>
+
+          <h4 class="font-display font-bold text-xs uppercase tracking-wider text-slate-500 mb-2">Riwayat Pembelian (${m.history.length})</h4>
+          <div class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100">
+            ${m.history.length === 0 ? `
+              <p class="p-4 text-xs text-slate-400 text-center">Belum ada riwayat transaksi.</p>
+            ` : m.history.map(t => `
+              <div class="p-3 flex items-center justify-between text-xs">
+                <div>
+                  <p class="font-bold text-slate-800">${t.id} • ${formatDateIndo(t.date)}</p>
+                  <p class="text-slate-500 mt-0.5">${t.items.map(i => `${i.qty}x ${i.name}`).join(', ')}</p>
+                </div>
+                <div class="text-right shrink-0 ml-2">
+                  <p class="font-bold text-slate-900">${formatRupiah(t.total)}</p>
+                  <p class="text-emerald-600 font-semibold">+${t.pointsEarned} poin</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // Modal Buat Promo Baru
+    function openPromoModal() {
+      openModal(`
+        <div class="p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 class="font-display font-bold text-lg text-slate-900">Buat Kampanye Promo Baru</h3>
+            <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+          </div>
+          <form onsubmit="savePromoForm(event)" class="mt-4 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Promo *</label>
+                <input id="promoCodeInput" required type="text" placeholder="Contoh: KOPIPAGI20" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm uppercase font-mono focus:outline-none focus:border-terracotta-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Target Segmen Pelanggan</label>
+                <select id="promoSegInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="dormant">Pelanggan Tidak Aktif (&gt;30 Hari)</option>
+                  <option value="all">Semua Pelanggan</option>
+                  <option value="vip">Pelanggan Setia / VIP</option>
+                  <option value="new">Pelanggan Baru</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Kampanye Promo *</label>
+              <input id="promoTitleInput" required type="text" placeholder="Contoh: Traktiran Kembali Ngopi Bareng" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Diskon</label>
+                <select id="promoTypeInput" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="nominal">Potongan Nominal (Rp)</option>
+                  <option value="percent">Persentase (%)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nilai Diskon *</label>
+                <input id="promoValInput" required type="number" min="1" placeholder="20000 atau 15" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-terracotta-500" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mulai</label>
+                <input id="promoStartInput" type="date" value="${TODAY.toISOString().split('T')[0]}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Berakhir</label>
+                <input id="promoEndInput" type="date" value="${daysAgoStr(-30)}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+            </div>
+            <div class="pt-3 flex justify-end gap-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-xs font-semibold shadow-sm">Simpan & Aktifkan Promo</button>
+            </div>
+          </form>
+        </div>
+      `);
+    }
+
+    function savePromoForm(e) {
+      e.preventDefault();
+      const code = document.getElementById('promoCodeInput').value.trim().toUpperCase();
+      const title = document.getElementById('promoTitleInput').value.trim();
+      const targetSegment = document.getElementById('promoSegInput').value;
+      const discountType = document.getElementById('promoTypeInput').value;
+      const discountValue = parseInt(document.getElementById('promoValInput').value, 10);
+      const startDate = document.getElementById('promoStartInput').value;
+      const endDate = document.getElementById('promoEndInput').value;
+
+      state.promotions.unshift({
+        id: 'P' + String(state.promotions.length + 1).padStart(2, '0'),
+        code,
+        title,
+        discountType,
+        discountValue,
+        startDate,
+        endDate,
+        targetSegment,
+        active: true
+      });
+
+      saveState();
+      closeModal();
+      renderCurrentPage();
+      showToast(`Promo baru "${code}" berhasil dibuat dan diaktifkan!`, 'success');
+    }
+
+    /*************************************************************************
+     * 11. MOBILE SIDEBAR & INITIALIZATION
+     *************************************************************************/
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      sidebar.classList.remove('-translate-x-full');
+      sidebarOverlay.classList.remove('hidden');
+    });
+    function closeMobileSidebar() {
+      sidebar.classList.add('-translate-x-full');
+      sidebarOverlay.classList.add('hidden');
+    }
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+    /*************************************************************************
+     * 12. TAMBAHAN: LOGIKA LOGIN OWNER & KARYAWAN
+     *************************************************************************/
+    const AUTH_SESSION_KEY = 'binseatery_auth_session';
+    const USER_ACCOUNTS = {
+      admin: { username: 'owner', password: 'owner123', label: 'Owner / Admin' },
+      staff: { username: 'karyawan', password: 'kasir123', label: 'Karyawan / Kasir' }
+    };
+    let selectedLoginRoleTab = 'admin';
+
+    function selectLoginRole(role) {
+      selectedLoginRoleTab = role;
+      const tabOwner = document.getElementById('loginTabOwner');
+      const tabStaff = document.getElementById('loginTabStaff');
+      const errBox = document.getElementById('loginErrorMsg');
+      errBox.classList.add('hidden');
+
+      if (role === 'admin') {
+        tabOwner.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-terracotta-500 text-white shadow-sm';
+        tabStaff.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+      } else {
+        tabStaff.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow-sm';
+        tabOwner.className = 'py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    function fillDemoCredentials(role) {
+      selectLoginRole(role);
+      document.getElementById('loginUsername').value = USER_ACCOUNTS[role].username;
+      document.getElementById('loginPassword').value = USER_ACCOUNTS[role].password;
+    }
+
+    function toggleLoginPassword() {
+      const pwdInput = document.getElementById('loginPassword');
+      const eyeIcon = document.getElementById('loginEyeIcon');
+      if (pwdInput.type === 'password') {
+        pwdInput.type = 'text';
+        eyeIcon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        pwdInput.type = 'password';
+        eyeIcon.setAttribute('data-lucide', 'eye');
+      }
+      lucide.createIcons();
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginErrorMsg');
+      const account = USER_ACCOUNTS[selectedLoginRoleTab];
+
+      if (username === account.username && password === account.password) {
+        errBox.classList.add('hidden');
+        sessionStorage.setItem(AUTH_SESSION_KEY, selectedLoginRoleTab);
+        document.getElementById('loginOverlay').classList.add('hidden');
+
+        // Arahkan halaman awal sesuai peran saat login
+        currentRoute = selectedLoginRoleTab === 'admin' ? 'dashboard' : 'transactions';
+        switchRole(selectedLoginRoleTab, true);
+        showToast(`Selamat datang! Berhasil masuk sebagai ${account.label}.`, 'success');
+      } else {
+        errBox.textContent = `Username atau password untuk ${account.label} tidak sesuai!`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function logoutUser() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      closeMobileSidebar();
+      lucide.createIcons();
+      showToast('Anda telah keluar dari sistem.', 'success');
+    }
+
+    function checkAuthSession() {
+      const loggedRole = sessionStorage.getItem(AUTH_SESSION_KEY);
+      const overlay = document.getElementById('loginOverlay');
+      if (loggedRole === 'admin' || loggedRole === 'staff') {
+        overlay.classList.add('hidden');
+        switchRole(loggedRole, true);
+      } else {
+        overlay.classList.remove('hidden');
+      }
+    }
+
+    window.onload = function () {
+      const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+      document.getElementById('currentDateDisplay').textContent = TODAY.toLocaleDateString('id-ID', options);
+      switchRole(state.role, true);
+      renderCurrentPage();
+      checkAuthSession();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
